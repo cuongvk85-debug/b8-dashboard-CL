@@ -54,9 +54,9 @@ const sg=v=>(v>0?'+':'')+num(v);
 const legend='<div class="legend"><span><i class="g"></i>Đủ: từ 95%</span><span><i class="y"></i>Thiếu: 85 đến dưới 95%</span><span><i class="r"></i>Thiếu nhiều: dưới 85%</span><span>Cán nền: có người làm là xanh</span></div>';
 let day, range=12, pick=null;
 const dates=B.days.filter(x=>x.act!=null).map(x=>x.d);
-day=B.days.filter(x=>x.act!=null).pop().d;
+day=B.days.filter(x=>x.act!=null).pop().d;range=+day.slice(5,7);
 $('#date').innerHTML=dates.slice().reverse().map(d=>`<option value="${d}">${dm(d)}${B.days.find(x=>x.d===d).cl?'':' (chưa chốt)'}</option>`).join('');
-$('#date').value=day; $('#date').onchange=e=>{day=e.target.value;draw()};
+$('#date').value=day; $('#date').onchange=e=>{day=e.target.value;range=+day.slice(5,7);draw()};
 
 function chart(rows,series,label){
   const W=Math.max(320,Math.min(960,document.body.clientWidth-50)),H=230,L=34,Bt=22,T=8;
@@ -83,10 +83,13 @@ function overview(){
   <div class="kpi"><small>Kế hoạch Central</small><b>${num(r.pl)||'–'}</b></div>
   <div class="kpi ${r.cl?cls(r.act,r.pl):''}"><small style="color:inherit">% đạt</small><b>${r.cl?pct(r.act,r.pl):'Chưa chốt'}</b></div>
   <div class="kpi"><small>${gap>0?'Dư':'Thiếu'} so kế hoạch (người)</small><b>${gap==null?'–':num(Math.abs(gap))}</b></div></div>`;
-  h+=`<div class="card"><h2>Thực tế và kế hoạch theo ngày</h2><div class="seg"><button data-r="12" aria-pressed="${range==12}">Tháng 12</button><button data-r="11" aria-pressed="${range==11}">Từ tháng 11</button></div>
-  ${chart(B.days.filter(x=>x.d>=(range==12?'2026-12-01':'2026-11-01')&&x.pl!=null).map(x=>({d:x.d,a:x.cl?x.act:null,pl:x.pl})),[{k:'a',n:'Thực tế',c:'#7f9cbc',bar:1},{k:'pl',n:'Kế hoạch',c:'#c00000'}],'Quân số thực tế và kế hoạch')}
+  h+=`<div class="card"><h2>Thực tế và kế hoạch theo ngày – tháng ${range}</h2><div class="seg"><button data-r="11" aria-pressed="${range==11}">Tháng 11</button><button data-r="12" aria-pressed="${range==12}">Tháng 12</button></div>
+  ${chart(B.days.filter(x=>+x.d.slice(5,7)===range&&x.pl!=null).map(x=>({d:x.d,a:x.cl?x.act:null,pl:x.pl})),[{k:'a',n:'Thực tế',c:'#7f9cbc',bar:1},{k:'pl',n:'Kế hoạch',c:'#c00000'}],'Quân số thực tế và kế hoạch')}
   <div id="tip"></div><div class="legend"><span><i style="background:#7f9cbc"></i>Thực tế (ca ngày)</span><span><i style="background:#c00000"></i>Kế hoạch Central</span><span><i style="background:#0000FF"></i>Ngày đang xem</span></div></div>`;
   h+=`<div class="card"><h2>Trung bình tháng ${+day.slice(5,7)} đến ${dm(day)}</h2><table><tr><th></th><th>Thực tế</th><th>Kế hoạch</th><th>% đạt</th></tr><tr><td>Người/ngày</td><td>${num(Math.round(aa))}</td><td>${num(Math.round(ap))}</td><td class="${cls(aa,ap)}">${pct(aa,ap)}</td></tr></table></div>`;
+  const per=n=>{const c=B.days.filter(x=>x.cl&&x.d<=day).slice(-n);if(!c.length)return '';const a=k=>Math.round(c.reduce((s,x)=>s+x[k],0)/c.length);
+    return `<tr><td style="text-align:left">${n==7?'Tuần (7 ngày gần nhất)':'Tháng (30 ngày gần nhất)'}<br><small>${dm(c[0].d)} – ${dm(c[c.length-1].d)} (${c.length} ngày)</small></td><td>${num(a('act'))}</td><td>${num(a('pl'))}</td><td class="${cls(a('act'),a('pl'))}">${pct(a('act'),a('pl'))}</td><td>${num(a('st'))}</td><td>${num(a('fi'))}</td><td>${num(a('me'))}</td><td>${num(a('ot'))}</td></tr>`};
+  h+=`<div class="card"><h2>Trung bình tuần và tháng (người/ngày)</h2><div class="scroll"><table><tr><th></th><th>Thực tế</th><th>Kế hoạch</th><th>% đạt</th><th>Kết cấu</th><th>Hoàn thiện</th><th>MEP</th><th>Công tác khác</th></tr>${per(7)}${per(30)}</table></div><p class="note">Tính đến ngày chốt gần nhất, không gồm ngày chưa chốt.</p></div>`;
   h+=`<div class="card"><h2>Theo nhóm công tác</h2><table><tr><th>Nhóm</th><th>Ngày ${dm(day)}</th><th>TB tháng</th></tr>${[['st','Kết cấu'],['fi','Hoàn thiện'],['me','MEP'],['ot','Công tác khác']].map(([k,n])=>`<tr><td>${n}</td><td>${num(r[k])}</td><td>${num(Math.round(avg(k)))}</td></tr>`).join('')}</table></div>`;
   h+=`<div class="card"><h2>Hoàn thiện theo khu vực (báo cáo nhà thầu)</h2><table><tr><th>Khu vực</th><th>Ngày ${dm(day)}</th><th>Ngày làm việc trước</th><th>Thay đổi</th></tr>${Object.entries(B.areas).map(([n,v])=>{const p=Object.keys(v).filter(d=>d<day&&new Date(d).getUTCDay()!==0).sort().pop(),a=v[day],b=v[p];return `<tr><td>${n}</td><td>${num(a)||'–'}</td><td>${p?num(b)+' ('+dm(p)+')':'–'}</td><td>${a!=null&&p?sg(a-b):'–'}</td></tr>`}).join('')}</table></div>`;
   $('#o').innerHTML=h;

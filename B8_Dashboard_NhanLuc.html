@@ -98,7 +98,7 @@ function overview(){
 // actual by day; Xây in the detail sheet includes LTBT
 const hist=(c,i)=>B.hist[c+'|'+(i==='LTBT'?'Xây':i)]||{};
 function contractors(){
-  const k=B.ck[day]; let h='<div class="card"><h2>Hoàn thiện: thực tế / cam kết – ngày '+dm(day)+'</h2>';
+  const k=B.ck[day]; let h='<div class="card"><h2>Hoàn thiện ở Tháp: thực tế / cam kết – ngày '+dm(day)+'</h2>';
   if(!k) h+=`<p class="note">Ngày này chưa ghi cam kết, chỉ hiện số thực tế. Có cam kết: ${Object.keys(B.ck).sort().map(dm).join(', ')}.</p>`;
   h+=`<div class="scroll"><table><tr><th>Hạng mục</th>${CON.map(c=>`<th>${c}</th>`).join('')}</tr>`;
   IT.forEach(i=>{h+=`<tr><td>${i}</td>`+CON.map(c=>{const sel=pick===c+'|'+i?' sel':'';
@@ -123,7 +123,7 @@ function contractors(){
   const tg=B.ck[Object.keys(B.ck).sort().pop()];
   const avgCard=n=>{const ds=B.days.filter(x=>x.cl&&x.d<=day).slice(-n).map(x=>x.d);if(!ds.length)return '';
     const IT2=['Xây','Tô trong','Cán nền','Ốp lát','Tô ngoài'], A=(co,i)=>ds.reduce((s,d)=>s+(hist(co,i)[d]||0),0)/ds.length, P=(co,i)=>i==='Xây'?tg[co+'|LTBT'][1]+tg[co+'|Xây'][1]:tg[co+'|'+i][1];
-    let s=`<div class="card"><h2>Trung bình ${n==7?'tuần (7 ngày gần nhất)':'tháng (30 ngày gần nhất)'}: thực tế / cam kết</h2><p class="note" style="margin:0 0 8px">${dm(ds[0])} – ${dm(ds[ds.length-1])} (${ds.length} ngày)</p><div class="scroll"><table><tr><th>Hạng mục</th>${CON.map(co=>`<th>${co}</th>`).join('')}</tr>`;
+    let s=`<div class="card"><h2>Hoàn thiện ở Tháp – trung bình ${n==7?'tuần (7 ngày gần nhất)':'tháng (30 ngày gần nhất)'}: thực tế / cam kết</h2><p class="note" style="margin:0 0 8px">${dm(ds[0])} – ${dm(ds[ds.length-1])} (${ds.length} ngày)</p><div class="scroll"><table><tr><th>Hạng mục</th>${CON.map(co=>`<th>${co}</th>`).join('')}</tr>`;
     IT2.forEach(i=>{s+=`<tr><td>${i==='Xây'?'Xây + LTBT':i}</td>`+CON.map(co=>{const a=A(co,i),p=P(co,i);return `<td class="cell ${col(i,a,p)}">${Math.round(a)} / ${p}</td>`}).join('')+'</tr>'});
     const sm=co=>IT2.reduce((r,i)=>{const a=A(co,i),p=P(co,i);return [r[0]+a,r[1]+p,r[2]+Math.max(0,p-a)]},[0,0,0]);
     s+='<tr><td><b>Tổng</b></td>'+CON.map(co=>{const [a,p]=sm(co);return `<td class="${cls(a,p)}"><b>${Math.round(a)} / ${p}</b></td>`}).join('')+'</tr>';

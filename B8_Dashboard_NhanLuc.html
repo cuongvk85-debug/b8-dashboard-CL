@@ -51,7 +51,7 @@ const cls=(a,p)=>!p?'':a/p>=.95?'g':a/p>=.85?'y':'r';
 const col=(i,a,p)=>i==='Cán nền'&&a>0?'g':cls(a,p);
 const pct=(a,p)=>p?Math.round(a/p*100)+'%':'–';
 const sg=v=>(v>0?'+':'')+num(v);
-const legend='<div class="legend"><span><i class="g"></i>Đủ: từ 95%</span><span><i class="y"></i>Thiếu: 85 đến dưới 95%</span><span><i class="r"></i>Thiếu nhiều: dưới 85%</span><span>Cán nền: có người làm là xanh</span></div>';
+const legend='<div class="legend"><span><i class="g"></i>Đủ: từ 95%</span><span><i class="y"></i>Thiếu: 85 đến dưới 95%</span><span><i class="r"></i>Thiếu nhiều: dưới 85%</span></div>';
 let day, range=12, pick=null;
 const dates=B.days.filter(x=>x.act!=null).map(x=>x.d);
 day=B.days.filter(x=>x.act!=null).pop().d;range=+day.slice(5,7);
